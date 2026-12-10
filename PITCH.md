@@ -3,7 +3,7 @@
 **Golden-hour voice intake for cyber-fraud victims, built on Gnani AI Prisma + Timbre.**
 Prakash Kumar · Thapar Institute of Engineering & Technology, Patiala · solo entry
 
-🎬 **Demo video:** https://youtu.be/bYyRllCvj4g
+🎬 **Demo video:** https://youtu.be/6iRY0Z2dwTQ
 💻 **Code:** https://github.com/pk612004/1930-saathi
 
 ## The problem
