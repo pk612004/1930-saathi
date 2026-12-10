@@ -6,9 +6,8 @@ It is a voice agent that takes the call from a fraud victim, in Hindi, Hinglish,
 
 Student prototype. First built for Gnani AI's Great Indian AI Internship Challenge, and submitted to AI OpenBuild (Nov–Dec 2026). Not an official government service, and all data is synthetic.
 
-- Pitch: [PITCH.md](PITCH.md)
 - Demo video: https://youtu.be/6iRY0Z2dwTQ
-- How it was built (incl. AI use): [below](#how-this-was-built)
+- How it was built: [below](#how-this-was-built)
 
 ## The problem
 
