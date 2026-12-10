@@ -1,152 +1,103 @@
 # 1930 Saathi
 
-**When the 1930 cyber-fraud helpline is busy, Saathi answers.** It is a voice agent built on Gnani AI. It listens to a panicked victim over a real phone line or in the browser, in Hindi, Hinglish, Punjabi, Tamil or English, and captures every number a complaint needs. It reads those numbers back to catch mistakes, then hands a ready-to-act case to a logged-in officer while the money can still be frozen.
+When the 1930 cyber-fraud helpline is busy, Saathi answers.
 
-> Student prototype for Gnani AI's *Great Indian AI Internship Challenge*. Not an official government service. Synthetic data only.
->
-> **📄 One-page solution pitch: [PITCH.md](PITCH.md)** · 🎬 Demo video: *(https://youtu.be/bYyRllCvj4g)*
+It is a voice agent that takes the call from a fraud victim, in Hindi, Hinglish, Punjabi, Tamil or English. It collects the numbers a complaint needs and reads them back to catch mistakes. Then it hands a ready case to a police officer while the money can still be frozen. Speech runs on Gnani AI (Prisma for speech-to-text, Timbre for the voice).
 
----
+Student prototype. First built for Gnani AI's Great Indian AI Internship Challenge, and submitted to AI OpenBuild (Nov–Dec 2026). Not an official government service, and all data is synthetic.
+
+- Pitch: [PITCH.md](PITCH.md)
+- Demo video: https://youtu.be/bYyRllCvj4g (an earlier version, without the scam-type classifier or the new console)
+- AI disclosure: [docs/AI_OPENBUILD_CHANGES.md](docs/AI_OPENBUILD_CHANGES.md)
 
 ## The problem
 
-- **The golden hour decides recovery.** 1930 operators have reported a 70–80% success rate when fraud is reported within two hours, and only 15–20% after that (Times of India).
-- **The line is overloaded.** 1930 handled about 3.24 crore calls in 2025, roughly one every second (The Mainstream), and lines are busy at times, especially in the evening.
-- **A complaint needs exact numbers,** such as the UTR and the suspect's UPI ID, account or mobile (Punjab Police). One wrong digit points the freeze request at the wrong transaction.
+- Speed decides recovery. 1930 operators have reported a 70–80% recovery rate when fraud is reported within two hours, and 15–20% after that (Times of India).
+- The line is overloaded. 1930 handled about 3.24 crore calls in 2025, roughly one every second (The Mainstream).
+- A complaint needs exact numbers, such as the UTR and the fraudster's UPI ID or account (Punjab Police). One wrong digit sends the freeze request to the wrong transaction.
 
 ## What it does
 
-| | Feature |
-|---|---|
-| 🎙 **Voice** | Gnani **Prisma** speech-to-text (REST or realtime WebSocket, 8 kHz phone audio; Prisma v3 `indic-auto` detects the caller's language), Gnani **Timbre** text-to-speech |
-| 📞 **Real phone calls** | **Twilio Media Streams** and **Exotel Voicebot** over WebSocket: G.711 μ-law codec, energy voice-activity detection, barge-in. The caller's number comes from caller ID |
-| 🔢 **Indian number engine** | "saade teen hazaar", "dedh lakh", "paune do lakh", "ਪੰਤਾਲੀ ਹਜ਼ਾਰ", "naarpathi anjaayiram", "चार एक दो…", "double five", "oh"; digits written in Devanagari, Gurmukhi and Tamil script |
-| 🔤 **UPI IDs from any script** | Turns Devanagari, Gurmukhi and Tamil transcripts back into Latin IDs (रमेश डॉट कुमार एट द रेट वाई बी एल → ramesh.kumar@ybl). Names that can only be guessed from sound are **read back letter by letter**, and the caller can **spell** them |
-| ✋ **Validator re-prompts** | "I heard 11 digits, a UTR has 12." Every UTR, UPI ID, mobile and account number is checked in code |
-| 🔁 **Read-back** | The UTR and fraudster ID are confirmed one by one, plus a final summary read-back with targeted fixes ("rakam 46 hazaar thi") |
-| ⚠ **Live-threat interrupt** | A "digital arrest" call still in progress, or AnyDesk still open, triggers safety instructions first |
-| 🧠 **Evon fallback** | When the rules fail on a field, Evon v3.3 extracts it as strict JSON. It is **accepted only if the validators pass**, and Evon can never invent UTR digits the caller didn't say |
-| 🌐 **5 languages** | Hindi, Hinglish, English, **Punjabi** (Gurmukhi) and **Tamil** prompts, number words, yes/no, time phrases, bank names and payment apps |
-| ⏱ **Golden-hour queue** | Cases ranked by recoverable money still inside the window, with live countdowns |
-| 💸 **Money-at-risk counter** | The top of the console shows the rupees still inside the golden window and not yet sent for freeze, updated every second. When a window closes, that money drops out of the number, and the "next to run out" button jumps to the case about to expire |
-| 👁 **Supervisor live view** | While a caller is still talking, the console shows an "On call now" card whose fields (scam, amount, UTR, fraudster ID, bank, threat) fill in turn by turn |
-| 🕒 **Case timeline** | Debit → call to 1930 → filed → freeze requested → now → window closes, on one line, so the officer sees at a glance how much time is gone and how much is left |
-| 🔗 **Mule-ring detection** | Union-find over UPI IDs, mobiles and accounts across complaints. Two reports of the same UTR are flagged as a duplicate, not counted as two victims |
-| 📝 **Actions** | Portal-style complaint JSON, a bank freeze-request draft, and an SMS acknowledgement in the caller's language |
-| 🔐 **Backend** | SQLite; officer login (PBKDF2, HttpOnly SameSite=Strict session cookie); a JSON-only POST rule against cross-site form attacks; per-IP rate limits; full **audit trail**; **caller verification** by OTP SMS after filing (it never blocks the victim); data-retention purge |
-| 🗣 **Real-voice testing** | `/collect.html` lets volunteers read synthetic cards; `eval/run_real.py` scores Prisma + Saathi on those recordings |
+**On the call**
+- Understands panicked, mixed-language speech on 8 kHz phone audio (Gnani Prisma), over a real phone line (Twilio, Exotel) or in the browser.
+- Understands Indian ways of saying numbers: "saade teen hazaar", "dedh lakh", "chaar ek do…", "double five". Digits written in Devanagari, Gurmukhi and Tamil script are read too.
+- Turns UPI IDs written in Indic script back into Latin letters. When a name can only be guessed from its sound, Saathi spells it back letter by letter and lets the caller spell it.
+- Checks every number in code: "I heard 11 digits, a UTR has 12." The UTR and the fraudster's ID are read back one at a time, then the whole complaint is read back once more.
+- If the scam is still going on (a "digital arrest" video call, or AnyDesk open), Saathi first tells the caller to cut the call.
+- If the rules can't fill a field, an optional Evon LLM tries. Its answer is used only if it passes the same validators, and it can never add UTR digits the caller didn't say.
 
-## Weaknesses found in review, and what was done
+**For the officer**
+- A queue ranked by money that can still be recovered, with a countdown ring on each case for the 2-hour window.
+- A scam-type label on every case (KYC/bank, digital arrest, investment, job/task, sextortion, UPI/QR, other). Each label comes with a confidence and the words that triggered it. Unclear cases are marked "needs officer review", and the queue can be filtered by scam type.
+- A live view of calls still in progress, filling in turn by turn.
+- Mule-ring detection: complaints that paid the same UPI ID, mobile or account are linked. Two reports of the same UTR count as one victim, not two.
+- A bank freeze-request draft, a portal-style complaint and an SMS to the caller, ready to send. Nothing is sent automatically.
+- Officer login, an audit trail of every action, OTP check of the caller's number (it never blocks the complaint), rate limits and data retention.
 
-| Weakness | Fix | Status |
-|---|---|---|
-| UPI ID breaks when Prisma writes Devanagari | Indic→Latin transliteration, spelled-letter parsing, a list of handle spellings in each script, fuzzy handle matching, and **letter-by-letter read-back plus caller spelling** for phonetic names | ✅ built and tested; real Prisma output still to confirm |
-| Evaluation uses self-written phrasings | 5 transcript styles, disfluency (fillers, digit stutters), a 48-item **blind set run once and reported as-is**, and a **real-recording pipeline** | ✅ built; real recordings need volunteers |
-| Rule-based NLU misses unseen phrasing | Evon slot fallback behind the validators | ✅ built; needs an Evon host |
-| No real phone call | Twilio Media Streams and Exotel Voicebot | ✅ Twilio fully tested with a simulated stream; Exotel message format still to check against Exotel's docs |
-| Only Hindi and English | Punjabi and Tamil added end to end | ✅ prompts need native-speaker review; Prisma/Timbre `pa-IN`/`ta-IN` support still to confirm |
-| No ground research | `docs/GROUND_RESEARCH.md` (interview guides, consent, 5-user test plan), feedback collection, real-voice scorer | ⏳ **you** have to do the interviews |
-| Prototype backend | SQLite, login, audit, OTP verification, rate limits, retention | ✅ |
-
-## Quick start
+## Run it
 
 ```bash
 SAATHI_ADMIN_PASSWORD=choose-a-long-password python -m saathi.server     # http://127.0.0.1:8930
 ```
 
-- **/caller.html**: pick a demo script (Hinglish, Punjabi, Tamil, English) and press ▶ Auto-play, or hold the mic.
-- **/console.html**: log in as `admin`, press **Load demo complaints**. You'll see the queue, RING-01, drafts, audit trail and SMS outbox.
-- **/verify.html**: the caller confirms the OTP from the SMS. In the demo, the code is in the console's SMS outbox.
+- `/caller.html`: pick a demo script and press Play script, or hold the mic and talk.
+- `/console.html`: log in as `admin` and press **Load demo complaints**.
+- `/verify.html`: the caller confirms the OTP from the SMS. In the demo, the code is in the console's SMS outbox.
 
-Add officers with `python -m saathi.admin create-user NAME`. Purge old data with `python -m saathi.admin purge --days 30`.
+Add officers with `python -m saathi.admin create-user NAME`. Delete old data with `python -m saathi.admin purge --days 30`.
 
-**Mock mode** (no key): the full engine and UI run, the caller's words are typed, and the voice is a labelled browser voice.
+Without a Gnani key it runs in mock mode: everything works, you type the caller's words, and a browser voice (labelled as such) does the speaking.
 
-### Live Gnani
+**Live Gnani:** copy `.env.example` to `.env`, add `GNANI_API_KEY`, then run `python scripts/check_gnani.py`.
 
-```bash
-cp .env.example .env            # GNANI_API_KEY=...; PRISMA_MODEL=prisma-v3.0 for language auto-detect
-python scripts/check_gnani.py   # Timbre -> 8 kHz + noise -> Prisma -> engine
-```
+**Phone calls:**
+- Twilio: point the number's Voice webhook at `POST https://<host>/twilio/voice`.
+- Exotel: add a Voicebot applet pointing to `wss://<host>/exotel/stream?key=<EXOTEL_STREAM_KEY>`.
 
-**Live run, 10 Nov 2026** (Prisma v3.0, Timbre v2.5 voice Nalini, real API key):
+**Evon (optional):** serve `gnani/gnani-evon-v3.3-30B-A3B` with vLLM and set `EVON_BASE_URL`.
 
-| Step | Result |
-|---|---|
-| Timbre synthesises a Hindi complaint sentence | 6.7 s of audio in 1.6 s |
-| Audio cut to 8 kHz phone quality with street noise at 10 dB SNR | — |
-| Prisma REST transcribes it | 0.8 s; "मेरे ₹45,000 कट गए, यू टी आर है 412356789012" |
-| Prisma realtime (WebSocket) transcribes it | same amount and UTR |
-| Engine extracts amount and UTR | ₹45,000 and `412356789012` |
-| Full demo call in the browser with Timbre replies | all 8 fields captured, UTR and account read back |
-
-The live run found one real bug: Prisma writes the amount and the UTR as digits in one sentence, and the
-engine glued them into a 17-digit "UTR". Amount-shaped numbers (next to ₹, rupaye, hazaar) are now kept out
-of the UTR, and the exact Prisma output is a regression test (`tests/test_extract.py`).
-
-The API sits behind Cloudflare, which rejects Python's default user agent with `error code: 1010`. Every
-request now sends a normal `User-Agent` (override with `GNANI_USER_AGENT`).
-
-### Real phone calls
-
-**Twilio:** set the number's *Voice webhook* to `POST https://<public-host>/twilio/voice`. The server must be reachable over HTTPS/WSS, for example through a tunnel. The webhook returns TwiML connecting the call to `wss://<host>/twilio/stream`, with a signed stream token.
-
-**Exotel:** add a *Voicebot* applet pointing to `wss://<host>/exotel/stream?key=<EXOTEL_STREAM_KEY>`.
-
-### Evon v3.3 (optional)
-
-Serve `gnani/gnani-evon-v3.3-30B-A3B` with vLLM (OpenAI-compatible) and set `EVON_BASE_URL`. Every field Evon fills shows an `Evon:` badge in the console.
-
-## Evaluation
+## Testing
 
 ```bash
-python -m eval.run_eval --calls 500 --asr-error 0 0.25 --disfluency   # synthetic calls, 5 transcript styles
-python -m eval.stress    # regression set (38 items)
-python -m eval.blind2    # blind set #2 (48 items, first-run score kept)
-python -m eval.run_real  # REAL volunteer recordings through Prisma (needs key + recordings)
+python -m pytest -q        # 157 passed, 3 expected failures (known classifier mistakes, kept as tests)
+python -m eval.scam_eval   # scam-type classifier accuracy
+python -m eval.run_eval --calls 500 --asr-error 0 0.25 --disfluency
+python -m eval.blind2
 ```
 
-**500 synthetic calls** with disfluent speech and simulated recognition errors on 25% of number turns:
-
-| Metric | Result |
+| Check | Result |
 |---|---|
-| UTR correct as first heard → after validator + read-back | 72.7% → **99.3%**, wrong UTR filed **0%** |
-| Fraudster ID, first heard → final | 75.4% → **99.4%** |
-| Fraudster ID by transcript style (Hinglish / Devanagari / English / Punjabi / Tamil) | 100 / 99.2 / 97.4 / 100 / 100% |
-| Live-threat recall / false positives | 96.2% / 0% |
-| Turns per call / estimated length | 12.7 / ~2.5 min |
+| UTR correct, first heard → after validator and read-back (500 synthetic calls, 25% simulated recognition errors) | 72.7% → 99.3%; wrong UTR filed: 0% |
+| Fraudster ID, first heard → final | 75.4% → 99.4% |
+| Live-threat detection: recall / false positives | 96.2% / 0% |
+| Blind phrasing set (48 items, all 5 languages), first run | 40/48 (83%) |
+| Scam type, 28 labelled transcripts | 28/28 |
+| Scam type, 14 held-out transcripts written after the classifier, run once | 6/14 (43%); all 8 misses were flagged "needs officer review" |
 
-**Read these honestly:**
+Limits, stated plainly:
+- The synthetic calls come from this project's own generator, so they measure how well the dialog recovers from errors, not real-world accuracy.
+- The scam-type classifier is made of keyword rules. It does well on common wording and badly on wording it hasn't seen. It also misses negation: "I did **not** share an OTP" still counts as an OTP scam. The known failures are listed in the disclosure doc.
+- Still to verify with real people: Prisma on many real voices (`eval/run_real.py`), Timbre for Punjabi and Tamil, a live Twilio number, Exotel's message format, and native-speaker review of the Punjabi and Tamil prompts.
 
-- **The synthetic calls come from this project's own generator.** They measure the dialog's ability to *recover* from errors, not real-world accuracy.
-- **Blind set #2** (48 new phrasings in all 5 languages) scored **40/48 (83%) on its first run**, saved in `eval/blind2_first_run.md`. Three general gaps were then fixed. The remaining misses are names like "gurpreet" and "karthik" whose English spelling can't be recovered from script sounds, which is exactly what the spelling mode is for.
-- The number that matters is `eval/run_real.py` on real voices.
+## How this was built
 
-## Verified vs not verified
+Speech-to-text and text-to-speech come from Gnani AI's Prisma and Timbre APIs. The optional LLM is Gnani's open-weight Evon. Phone audio comes through Twilio and Exotel. The problem statistics are cited inline above.
 
-| ✅ Verified (117 automated tests + live Gnani run) | ⏳ Still needs accounts or people |
-|---|---|
-| **Live:** Prisma v3.0 REST and realtime on 8 kHz noisy audio, Timbre v2.5 voice in a full browser call | Prisma accuracy across many real voices (`eval/run_real.py` with volunteers) |
-| Number engine, extraction, dialog, Punjabi and Tamil calls, the spelling flow | Timbre voices for `pa-IN` and `ta-IN` (Prisma lists both languages) |
-| A Twilio call end to end, with a simulated media stream (μ-law, VAD, replies, bad-token rejection) | A live Twilio number; Exotel's message format |
-| Login, rate limits, OTP, audit trail, persistence across restarts, collection consent | Evon v3.3 on a GPU |
-| UI flow in headless Chrome | Native-speaker review of the Punjabi and Tamil prompts; real interviews |
+Parts of this repo were written with an AI coding assistant (Claude Code): the scam-type classifier with its tests and evaluation, the officer-console redesign, and this README. What was generated, how it was tested and where it fails are listed in [docs/AI_OPENBUILD_CHANGES.md](docs/AI_OPENBUILD_CHANGES.md).
 
 ## Layout
 
 ```
-saathi/  numbers · translit · validators · extract · dialog · prompts (hi/en/pa/ta) · priority · clusters · outputs
-         db (SQLite) · security (auth, OTP, rate limit) · sms · telephony (Twilio/Exotel) · server · admin · demo
-         providers/ gnani.py (Prisma REST+realtime, Timbre) · llm.py (Evon) · ws.py (WebSocket client)
-web/     caller · console · login · verify (+feedback) · collect (volunteers) · overview
-eval/    scenarios · run_eval · stress · blind · blind2 · run_real
-docs/    GROUND_RESEARCH.md · screens/
-tests/   117 tests incl. a fake Gnani API and a simulated Twilio/Exotel stream
+saathi/  numbers · translit · validators · extract · classifier · dialog · prompts · priority · clusters · outputs
+         db · security · sms · telephony · server · admin · demo
+         providers/  gnani (Prisma, Timbre) · llm (Evon) · ws
+web/     caller · console · login · verify · collect · overview
+eval/    scenarios · run_eval · stress · blind · blind2 · scam_samples · scam_eval · run_real
+tests/   157 tests, including a fake Gnani API and a simulated Twilio/Exotel stream
 ```
 
 ## Safety
 
-- Synthetic data only; volunteers read invented cards, after giving consent.
-- Every draft is for officer review; nothing is sent to any bank or government system.
-- The AI never rejects a complaint, and every officer action is audited.
-- OTP verification never blocks a victim. The complaint is acted on immediately, and the badge tells the officer whether the caller's number was confirmed.
+- Synthetic data only. Volunteers read invented cards, and only after giving consent.
+- Every draft is for an officer to review. Nothing is sent to a bank or a government system.
+- The AI never rejects a complaint, and every officer action is logged.

@@ -10,6 +10,7 @@ from . import clusters as C
 from . import outputs as O
 from . import priority as P
 from .db import DB
+from .classifier import classify_case, label_of
 from .security import CallerVerification
 from .validators import mask
 from .dialog import Dialog
@@ -64,7 +65,11 @@ class Store:
                 c = _case_from_dict(d)
                 self.cases[c.id] = c
             except (TypeError, ValueError):
-                pass
+                continue
+            if c.scam_type is None and (c.transcript or c.narrative):
+                # saved before the scam-type classifier existed
+                classify_case(c)
+                self.db.upsert_case(c.to_dict())
 
     def save(self, case: Optional[Case] = None):
         with self.lock:
@@ -103,7 +108,7 @@ class Store:
                 c.priority = P.score(c, info.get("size", 1), now)["score"]
         return cl
 
-    def queue_view(self, now: Optional[datetime] = None) -> List[Dict]:
+    def queue_view(self, now: Optional[datetime] = None, scam_type: Optional[str] = None) -> List[Dict]:
         cl = self.rescore(now)
         rows = []
         with self.lock:
@@ -115,6 +120,9 @@ class Store:
                 rows.append({
                     "id": c.id, "status": c.status, "fraud_label": c.fraud_label,
                     "fraud_type": c.fraud_type, "total_amount": c.total_amount,
+                    "scam_type": c.scam_type or "other", "scam_label": c.scam_label or label_of(c.scam_type),
+                    "scam_confidence": c.scam_confidence, "scam_reason": c.scam_reason,
+                    "scam_needs_review": c.scam_needs_review,
                     "txn_count": len(c.transactions), "lang": c.lang,
                     "live_threat": c.live_threat, "priority": sc["score"], "window": sc["window"],
                     "golden_remaining_min": sc["golden_remaining_min"],
@@ -132,6 +140,8 @@ class Store:
                     "last_activity": c.transcript[-1].ts if c.transcript else c.call_started_at,
                     "live": self._live_view(c) if c.status == "intake" else None,
                 })
+        if scam_type:
+            rows = [r for r in rows if r["scam_type"] == scam_type]
         # a duplicate report of a debit already in the queue goes below fresh complaints
         rows.sort(key=lambda r: (r["status"] == "closed", r["duplicate_of"] is not None, -r["priority"]))
         return rows
