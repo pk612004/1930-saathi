@@ -159,7 +159,11 @@ function tickGolden() {
   const left = goldenDeadline - serverNow();
   const el = $('goldenClock');
   el.textContent = fmtClock(left);
-  el.className = 'clock ' + (left < 0 ? 'late' : left < 30 * 60000 ? 'warn' : '');
+  const cls = left < 0 ? 'late' : left < 30 * 60000 ? 'warn' : '';
+  el.className = 'clock ' + cls;
+  const box = $('clockbox');
+  box.className = 'clockbox ' + (cls || 'ok');
+  box.style.setProperty('--p', Math.max(0, Math.min(1, left / (120 * 60000))));
 }
 
 function handleEvents(evs) {
@@ -222,7 +226,13 @@ async function sendTurn(payload, shownText) {
       }
       setEnabled(false); clearInterval(timerInt);
     }
-  } catch (e) { addBubble('alert', 'Error: ' + e.message); }
+  } catch (e) {
+    const busySTT = /Prisma (HTTP 5\d\d|unreachable)/.test(e.message || '');
+    addBubble('alert', busySTT
+      ? "Gnani's speech service is busy right now. Please say that again, or type it below."
+      : 'Error: ' + e.message);
+    if (busySTT) console.warn(e.message);
+  }
   busy = false;
 }
 
@@ -274,4 +284,10 @@ $('autoBtn').onclick = async () => {
   $('autoBtn').disabled = false; $('autoBtn').textContent = 'Play script';
 };
 
-showModes($('modes')).then(h => { health = h; });
+showModes($('modes')).then(h => {
+  health = h;
+  if (!h) return;
+  const live = !h.mock, detail = `STT: ${h.stt} · TTS: ${h.tts} · LLM: ${h.llm} · SMS: ${h.sms}`;
+  $('modes').innerHTML = `<span class="badge ${live ? 'live' : 'mock'}" title="${esc(detail)}">● ${live ? 'Gnani AI live' : 'Mock mode'}</span>` +
+    '<span class="badge" title="Prototype: invented callers and numbers only.">synthetic data</span>';
+});
