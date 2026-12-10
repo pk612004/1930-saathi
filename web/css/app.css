@@ -63,6 +63,17 @@ header.top > .badges, header.top > .row { margin-left: auto; flex-wrap: wrap; ju
 .badge.ring { background: var(--orange-bg); color: var(--orange); font-weight: 500; }
 .badge.info { background: var(--blue-bg); color: var(--blue-t); }
 .badge.purple { background: var(--purple-bg); color: var(--purple); }
+/* scam type: neutral tag with a coloured dot, so it does not compete with threat/ring tags */
+.badge.scam { background: var(--page); box-shadow: inset 0 0 0 1px var(--line-2); gap: 5px; }
+.badge.scam::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+.badge.scam .pct { color: var(--faint); font-variant-numeric: tabular-nums; }
+.badge.scam.kyc_bank::before { background: var(--blue); }
+.badge.scam.digital_arrest::before { background: var(--red); }
+.badge.scam.investment_trading::before { background: var(--green); }
+.badge.scam.job_task::before { background: var(--purple); }
+.badge.scam.sextortion::before { background: var(--orange); }
+.badge.scam.upi_qr::before { background: var(--yellow); }
+.badge.review { background: var(--yellow-bg); color: var(--yellow); }
 
 /* ---------- buttons & inputs ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--r);
@@ -180,6 +191,9 @@ input.field:focus, select.field:focus, textarea.field:focus, .row input[type=tex
 .col.main { padding: 36px 48px 64px; }
 .col.right { border-left: 1px solid var(--line); padding: 18px 18px 40px; }
 .col.right .section h2 { margin-bottom: 10px; }
+.qfilter { display: flex; align-items: center; gap: 6px; padding: 0 8px; margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.qfilter select { flex: 1; min-width: 0; height: 28px; font-size: 13px; padding: 0 6px; border: 1px solid var(--line-2);
+  border-radius: 4px; background: var(--page); }
 .qcard { padding: 8px 10px; border-radius: var(--r); cursor: pointer; margin-bottom: 2px; }
 .qcard:hover { background: var(--hover); }
 .qcard.sel { background: rgba(55, 53, 47, .09); }
