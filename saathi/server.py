@@ -13,7 +13,7 @@ Public (caller side)
   POST /api/logout       GET /api/me
 
 Officers only (session cookie)
-  GET  /api/queue  /api/cases/<id>  /api/clusters  /api/events (SSE)  /api/outbox  /api/feedback
+  GET  /api/queue[?scam_type=]  /api/cases/<id>  /api/clusters  /api/events (SSE)  /api/outbox  /api/feedback
   POST /api/cases/<id>/action {action, note}   POST /api/demo/seed
 
 Telephony (see saathi/telephony.py)
@@ -335,7 +335,8 @@ def make_handler(app: App):
                     if not u:
                         return
                     if path == "/api/queue":
-                        return self._send(200, {"queue": app.store.queue_view(),
+                        st = (parse_qs(url.query).get("scam_type") or [None])[0]
+                        return self._send(200, {"queue": app.store.queue_view(scam_type=st),
                                                 "now": datetime.now().isoformat(timespec="seconds")})
                     if path == "/api/clusters":
                         app.store.rescore()

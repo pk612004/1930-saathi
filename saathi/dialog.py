@@ -20,6 +20,7 @@ from typing import Dict, List, Optional
 from . import extract as X
 from . import numbers as N
 from . import validators as V
+from .classifier import classify_case
 from .models import Case, Transaction, Turn
 from .prompts import PROMPTS, p
 
@@ -333,6 +334,7 @@ class Dialog:
         msg = handler(utterance, ex, events)
         if msg:
             pre.append(msg)
+        classify_case(self.case)
 
         if self.case.live_threat and not getattr(self, "_threat_announced", False):
             pre.insert(0, self._threat_message())

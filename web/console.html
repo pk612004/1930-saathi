@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1930 Saathi: officer console</title>
 <link rel="stylesheet" href="/css/app.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/css/console-theme.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%2337352f%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2211%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3E1930%3C/text%3E%3C/svg%3E">
 </head>
-<body>
-<div class="banner">Prototype officer console. Invented complaints only. Drafts are not sent to any bank or government system.</div>
+<body class="cc">
 <header class="top">
   <div class="brand"><div class="logo">1930</div>1930 Saathi<small>Officer console</small></div>
   <nav class="links"><a href="/">Overview</a><a href="/caller.html">Caller</a><a class="active" href="/console.html">Officer console</a></nav>
@@ -16,23 +19,50 @@
     <span class="muted" id="who" style="font-size:13px"></span><button class="btn ghost" id="logoutBtn">Log out</button></div>
 </header>
 
-<section class="pulse" id="pulse" aria-live="polite">
-  <div class="pulse-main">
-    <div class="pulse-amt" id="pulseAmt">₹0</div>
-    <div class="pulse-lbl">still inside the golden window and not yet sent for freeze</div>
+<section class="kpis" id="pulse" aria-live="polite">
+  <div class="kpi hero">
+    <div class="mascot-wrap"><svg class="mascot" viewBox="0 0 120 140" aria-hidden="true">
+      <ellipse cx="60" cy="134" rx="34" ry="5" fill="#cfe3f5"/>
+      <line x1="60" y1="22" x2="60" y2="11" stroke="#0f2a4a" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="60" cy="8" r="6" fill="#e04ca6"/>
+      <path d="M92 98 Q106 86 108 68" fill="none" stroke="#cfe3f5" stroke-width="12" stroke-linecap="round"/>
+      <path d="M92 98 Q106 86 108 68" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="108" cy="64" r="7" fill="#fff" stroke="#cfe3f5" stroke-width="2"/>
+      <path d="M28 98 L20 118" stroke="#cfe3f5" stroke-width="12" stroke-linecap="round"/>
+      <path d="M28 98 L20 118" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+      <rect x="52" y="76" width="16" height="10" fill="#0f2a4a"/>
+      <rect x="28" y="84" width="64" height="44" rx="18" fill="#fff" stroke="#cfe3f5" stroke-width="2"/>
+      <rect x="37" y="92" width="46" height="26" rx="8" fill="#0f2a4a"/>
+      <text x="60" y="110" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="800" font-size="13" fill="#ffd166">1930</text>
+      <rect x="18" y="22" width="84" height="56" rx="26" fill="#fff" stroke="#cfe3f5" stroke-width="2"/>
+      <path d="M20 46 Q20 14 60 14 Q100 14 100 46" fill="none" stroke="#0f2a4a" stroke-width="4"/>
+      <circle cx="16" cy="50" r="9" fill="#0f2a4a"/><circle cx="104" cy="50" r="9" fill="#0f2a4a"/>
+      <path d="M104 58 Q102 72 86 72" fill="none" stroke="#0f2a4a" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="84" cy="72" r="4" fill="#e04ca6"/>
+      <rect x="30" y="36" width="60" height="24" rx="12" fill="#0f2a4a"/>
+      <circle cx="47" cy="48" r="6.5" fill="#7dd3fc"/><circle cx="73" cy="48" r="6.5" fill="#7dd3fc"/>
+      <circle cx="49" cy="46" r="2" fill="#fff"/><circle cx="75" cy="46" r="2" fill="#fff"/>
+      <path d="M51 67 Q60 73 69 67" fill="none" stroke="#0f2a4a" stroke-width="3" stroke-linecap="round"/>
+    </svg></div>
+    <span class="bubble-say">Every minute counts!</span>
+    <div class="hero-txt">
+      <div class="kpi-lbl"><span class="pulse-ring"></span>Money still recoverable</div>
+      <div class="pulse-amt" id="pulseAmt">₹0</div>
+      <div class="pulse-lbl">inside the <b>2-hour golden window</b></div>
+    </div>
   </div>
-  <div class="pulse-stats">
-    <div><b id="pulseCases">0</b><span>complaints inside the window</span></div>
-    <div><b id="pulseFrozen">₹0</b><span>freeze requested</span></div>
-    <div><b id="pulseLost">₹0</b><span>past the window</span></div>
-    <button class="pulse-next" id="pulseNext" disabled><span class="muted">Next to run out</span><b id="pulseNextTxt">—</b></button>
-  </div>
+  <div class="kpi"><span class="kic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M12 11v4M10 13h4"/></svg></span><div class="kpi-lbl">In window</div><b id="pulseCases">0</b></div>
+  <div class="kpi k-danger"><span class="kic danger" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 20h18z"/><path d="M12 10v4M12 17h.01"/></svg></span><div class="kpi-lbl">Live threats</div><b id="kpiThreat">0</b></div>
+  <div class="kpi k-warn"><span class="kic warn" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><div class="kpi-lbl">Needs review</div><b id="kpiReview">0</b></div>
+  <button class="kpi pulse-next" id="pulseNext" disabled><span class="kic pink" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 13V9.5M10 3h4M18 6l1.5-1.5"/></svg></span><span class="kpi-lbl">Next to run out</span><b id="pulseNextTxt">—</b></button>
 </section>
 
 <div class="console">
   <aside class="col queue">
     <div id="live"></div>
-    <h2>Queue, most urgent first</h2>
+    <h2 class="pill">Queue · most urgent first</h2>
+    <label class="qfilter" for="scamFilter">Scam type
+      <select id="scamFilter"><option value="">All types</option></select></label>
     <div id="queue"><div class="empty">No complaints yet. Make a call from the caller page, or load demo complaints.</div></div>
   </aside>
 
@@ -41,26 +71,37 @@
   </main>
 
   <aside class="col right">
+    <div class="section viz">
+      <div class="viz-hd"><h2 class="pill">By scam type</h2>
+        <div class="seg" role="group" aria-label="Measure"><button class="on" data-m="count">Cases</button><button data-m="amount">₹ lost</button></div></div>
+      <div id="scamChart" class="bars" role="list"></div>
+      <div class="viz-note" title="Calls still in progress are not counted; ₹ lost leaves out duplicate reports.">Click a bar to filter the queue</div>
+    </div>
+    <div class="section viz">
+      <div class="viz-hd"><h2 class="pill">Where the money stands</h2></div>
+      <div id="moneyChart"></div>
+    </div>
     <div class="section">
-      <h2>Mule-account rings</h2>
+      <h2 class="pill">Mule-account rings</h2>
       <svg class="graph" id="graph" viewBox="0 0 320 220" role="img" aria-label="Complaints linked by shared fraudster identifiers"></svg>
       <div id="rings" style="margin-top:6px"></div>
     </div>
     <div class="section">
-      <h2>Live activity</h2>
+      <h2 class="pill">Live activity</h2>
       <div class="events" id="feed"><div class="muted">Waiting for calls…</div></div>
     </div>
-    <div class="section">
-      <h2>SMS outbox <span class="muted">(recorded, not sent)</span></h2>
+    <details class="section fold">
+      <summary><h2 class="pill">SMS outbox</h2></summary>
       <div class="events" id="outbox"><div class="muted">No messages yet.</div></div>
-    </div>
-    <div class="section">
-      <h2>Caller feedback</h2>
+    </details>
+    <details class="section fold">
+      <summary><h2 class="pill">Caller feedback</h2></summary>
       <div id="feedback" class="muted" style="font-size:13.5px">No feedback yet.</div>
-    </div>
+    </details>
   </aside>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="viztip" id="vizTip" role="tooltip"></div>
 
 <script src="/js/common.js"></script>
 <script src="/js/console.js"></script>

@@ -72,6 +72,12 @@ class Case:
     ncrp_category: str = "Online Financial Fraud"
     ncrp_subcategory: str = "Other"
     fraud_cues: List[str] = field(default_factory=list)
+    # officer-facing scam type from saathi/classifier.py (None until the caller has spoken)
+    scam_type: Optional[str] = None
+    scam_label: str = ""
+    scam_confidence: float = 0.0
+    scam_reason: str = ""
+    scam_needs_review: bool = True
     narrative: str = ""
     transactions: List[Transaction] = field(default_factory=lambda: [Transaction()])
     suspect: SuspectInfo = field(default_factory=SuspectInfo)
