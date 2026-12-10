@@ -48,7 +48,7 @@ def test_heldout_misses_are_flagged_for_review():
             assert r.needs_review, (expected, text, r)
 
 
-@pytest.mark.xfail(strict=True, reason="documented failure case (docs/AI_OPENBUILD_CHANGES.md)")
+@pytest.mark.xfail(strict=True, reason="documented failure case (eval/scam_samples.py KNOWN_FAILURES)")
 @pytest.mark.parametrize("expected,text,why", KNOWN_FAILURES, ids=[f"fail-{i}" for i in range(len(KNOWN_FAILURES))])
 def test_known_failure(expected, text, why):
     assert classify_text(text).scam_type == expected
