@@ -5,7 +5,7 @@ There are 5 clips; record each one separately, and if you make a mistake, redo o
 
 ## A. Before recording (about 10 minutes, not on camera)
 
-1. **Stop any server that is already running** on port 8930 (for example one started by Claude Code).
+1. **Stop any server that is already running** on port 8930.
 2. **Start from a clean demo database, keeping a backup** (PowerShell, in the project folder):
    ```powershell
    New-Item -ItemType Directory -Force data\backup | Out-Null
@@ -85,7 +85,7 @@ In editing, speed the waiting part up 2×.
 | Click a case in the queue. Point at the big round **Golden window left** clock | "Every case has its own countdown and timeline." |
 | Click **Mark freeze request sent**. Point at the donut **Where the money stands** | "When the freeze request goes out, that money moves from 'at risk' to 'freeze requested'." |
 | Click the **Bank freeze request** tab | "The bank letter and the SMS to the victim are already drafted." |
-| (end) | "In synthetic test calls, no wrong transaction number was filed. 1930 Saathi: built on Gnani AI, with parts written using Claude Code, as disclosed in the repo. Thank you." |
+| (end) | "In synthetic test calls, no wrong transaction number was filed. 1930 Saathi: built on Gnani AI. Thank you." |
 
 ---
 
