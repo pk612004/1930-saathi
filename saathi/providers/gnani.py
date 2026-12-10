@@ -75,13 +75,17 @@ class PrismaSTT:
         req = urllib.request.Request(f"{self.base_url}/stt/v3", data=body, method="POST",
                                      headers={"X-API-Key-ID": self.api_key, "Content-Type": ctype, "User-Agent": settings.user_agent,
                                               "Accept": "application/json"})
-        try:
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return json.loads(r.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            raise ProviderError(f"Prisma HTTP {e.code}: {e.read()[:300]!r}") from e
-        except urllib.error.URLError as e:
-            raise ProviderError(f"Prisma unreachable: {e.reason}") from e
+        for attempt in (1, 2):   # one retry: Prisma sometimes returns a 5xx under load
+            try:
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    return json.loads(r.read().decode("utf-8"))
+            except urllib.error.HTTPError as e:
+                if e.code >= 500 and attempt == 1:
+                    time.sleep(1.0)
+                    continue
+                raise ProviderError(f"Prisma HTTP {e.code}: {e.read()[:300]!r}") from e
+            except urllib.error.URLError as e:
+                raise ProviderError(f"Prisma unreachable: {e.reason}") from e
 
     def transcribe(self, wav: bytes, language: Optional[str] = None) -> STTResult:
         language = language or self.language

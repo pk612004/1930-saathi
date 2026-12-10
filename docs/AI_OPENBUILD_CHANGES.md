@@ -132,6 +132,12 @@ The owner asked for a flashier console. A dark "command-center" theme was built 
   - a "How this was built" section that credits Gnani, Twilio and Exotel and links this file
 - **`docs/VIDEO_SHOT_LIST.md`** was rewritten for the new console and the classifier, by the AI assistant. The admin password that was written in the old version was removed; the presenter now picks one before recording. The old password is still in earlier commits. It only works for a server running on the presenter's own laptop, and should not be reused anywhere.
 
+## Follow-up: caller page and Prisma retry
+
+- **Caller simulator restyled** to match the console (new `web/css/caller-theme.css`, loaded with `console-theme.css`; `web/caller.html` and `web/js/caller.js` changed). It now has a rounded phone frame with a navy call header and robot avatar, rounded chat bubbles, a round gradient mic that pulses while recording, the golden window as a countdown ring, a pill-shaped timeline with round markers, and pill demo-script chips. Only the look changed: the call flow and the API are the same.
+- **Prisma 5xx retry:** during a live test Gnani's STT returned a Cloudflare 504. `saathi/providers/gnani.py` now retries a 5xx once after one second. If it still fails, the caller page shows a short "speech service is busy, please say that again" message instead of the raw error.
+- Tests after both changes: 157 passed, 3 xfailed (unchanged).
+
 ## Environment notes
 
 - `pytest` was not installed on this machine and was installed so the tests could run. `playwright` was also installed, only to screenshot the console in headless Chrome during the redesign. That check ran against an in-memory store with mock voice and LLM, not against `data/saathi.db`. Neither package was added to the project.

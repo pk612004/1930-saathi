@@ -5,9 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1930 Saathi: caller</title>
 <link rel="stylesheet" href="/css/app.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/css/console-theme.css">
+<link rel="stylesheet" href="/css/caller-theme.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%2337352f%22/%3E%3Ctext x=%2216%22 y=%2221%22 font-size=%2211%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22%3E1930%3C/text%3E%3C/svg%3E">
 </head>
-<body>
+<body class="cc caller">
 <div class="banner">Prototype, not an official government service. Use only invented numbers and IDs.</div>
 <header class="top">
   <div class="brand"><div class="logo">1930</div>1930 Saathi<small>Caller simulator</small></div>
@@ -17,7 +22,32 @@
 
 <div class="caller-wrap">
   <section class="phone" aria-label="Call">
-    <div class="status" id="status"><span><span class="live-dot"></span><span id="statusText">Not connected</span></span><span id="callTimer" class="mono">0:00</span></div>
+    <div class="status" id="status">
+      <div class="callwho"><span class="av"><svg class="mini-bot" viewBox="0 0 120 140" aria-hidden="true">
+      <ellipse cx="60" cy="134" rx="34" ry="5" fill="#cfe3f5"/>
+      <line x1="60" y1="22" x2="60" y2="11" stroke="#0f2a4a" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="60" cy="8" r="6" fill="#e04ca6"/>
+      <path d="M92 98 Q106 86 108 68" fill="none" stroke="#cfe3f5" stroke-width="12" stroke-linecap="round"/>
+      <path d="M92 98 Q106 86 108 68" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="108" cy="64" r="7" fill="#fff" stroke="#cfe3f5" stroke-width="2"/>
+      <path d="M28 98 L20 118" stroke="#cfe3f5" stroke-width="12" stroke-linecap="round"/>
+      <path d="M28 98 L20 118" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+      <rect x="52" y="76" width="16" height="10" fill="#0f2a4a"/>
+      <rect x="28" y="84" width="64" height="44" rx="18" fill="#fff" stroke="#cfe3f5" stroke-width="2"/>
+      <rect x="37" y="92" width="46" height="26" rx="8" fill="#0f2a4a"/>
+      <text x="60" y="110" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="800" font-size="13" fill="#ffd166">1930</text>
+      <rect x="18" y="22" width="84" height="56" rx="26" fill="#fff" stroke="#cfe3f5" stroke-width="2"/>
+      <path d="M20 46 Q20 14 60 14 Q100 14 100 46" fill="none" stroke="#0f2a4a" stroke-width="4"/>
+      <circle cx="16" cy="50" r="9" fill="#0f2a4a"/><circle cx="104" cy="50" r="9" fill="#0f2a4a"/>
+      <path d="M104 58 Q102 72 86 72" fill="none" stroke="#0f2a4a" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="84" cy="72" r="4" fill="#e04ca6"/>
+      <rect x="30" y="36" width="60" height="24" rx="12" fill="#0f2a4a"/>
+      <circle cx="47" cy="48" r="6.5" fill="#7dd3fc"/><circle cx="73" cy="48" r="6.5" fill="#7dd3fc"/>
+      <circle cx="49" cy="46" r="2" fill="#fff"/><circle cx="75" cy="46" r="2" fill="#fff"/>
+      <path d="M51 67 Q60 73 69 67" fill="none" stroke="#0f2a4a" stroke-width="3" stroke-linecap="round"/>
+    </svg></span>
+        <div><b>1930 Saathi</b><span class="live-dot"></span><span id="statusText">Not connected</span></div></div>
+      <span id="callTimer" class="mono">0:00</span></div>
     <div class="chat" id="chat" aria-live="polite">
       <div class="bubble system">Start a call, then hold the mic to talk or type what the caller says.</div>
     </div>
@@ -27,7 +57,7 @@
         <button class="btn danger" id="hangBtn" disabled>End call</button>
       </div>
       <div class="row">
-        <button class="mic" id="micBtn" title="Hold to talk" aria-label="Hold to talk" disabled>🎙</button>
+        <button class="mic" id="micBtn" title="Hold to talk" aria-label="Hold to talk" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <input type="text" id="textIn" placeholder="Type what the caller says…" disabled>
         <button class="btn teal" id="sendBtn" disabled>Send</button>
       </div>
@@ -50,21 +80,21 @@
           <h1 id="caseTitle">New complaint</h1>
           <div class="sub"><span id="caseId" class="mono">No call yet</span></div>
         </div>
-        <div class="clockbox">
-          <div class="lbl" id="goldenNote">Golden window starts when the caller says when money left</div>
+        <div class="clockbox" id="clockbox">
+          <div class="lbl" id="goldenNote">Starts when money left</div>
           <div class="clock" id="goldenClock">—</div>
         </div>
       </div>
 
       <div class="props" id="slots"></div>
 
-      <div class="section" style="margin-top:20px">
-        <h2>What the agent did</h2>
+      <div class="section">
+        <h2 class="pill">What Saathi did</h2>
         <div class="events" id="events"><div class="muted">Safety interrupts, re-asked numbers and read-back corrections show up here.</div></div>
       </div>
 
       <div class="section">
-        <h2>Demo scripts <span class="muted">(invented callers)</span></h2>
+        <h2 class="pill">Demo scripts <span class="muted">· invented callers</span></h2>
         <div class="row" style="margin-bottom:10px">
           <select id="scenario" class="field" style="flex:1;min-width:0"></select>
           <button class="btn" id="autoBtn">Play script</button>
