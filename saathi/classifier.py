@@ -20,7 +20,7 @@ of the weights of the distinct cues found.
 A case is marked ``needs_review`` when confidence < REVIEW_THRESHOLD or the type
 is ``other``. Rules, not a model: every decision is explained by the cues listed
 in the reason. Negation ("OTP nahi diya") is NOT understood; see
-docs/AI_OPENBUILD_CHANGES.md for the known failure cases.
+KNOWN_FAILURES in eval/scam_samples.py.
 """
 from __future__ import annotations
 

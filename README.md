@@ -8,7 +8,7 @@ Student prototype. First built for Gnani AI's Great Indian AI Internship Challen
 
 - Pitch: [PITCH.md](PITCH.md)
 - Demo video: https://youtu.be/bYyRllCvj4g (an earlier version, without the scam-type classifier or the new console)
-- AI disclosure: [docs/AI_OPENBUILD_CHANGES.md](docs/AI_OPENBUILD_CHANGES.md)
+- How it was built (incl. AI use): [below](#how-this-was-built)
 
 ## The problem
 
@@ -83,7 +83,7 @@ Limits, stated plainly:
 
 Speech-to-text and text-to-speech come from Gnani AI's Prisma and Timbre APIs. The optional LLM is Gnani's open-weight Evon. Phone audio comes through Twilio and Exotel. The problem statistics are cited inline above.
 
-Parts of this repo were written with an AI coding assistant (Claude Code): the scam-type classifier with its tests and evaluation, the officer-console redesign, and this README. What was generated, how it was tested and where it fails are listed in [docs/AI_OPENBUILD_CHANGES.md](docs/AI_OPENBUILD_CHANGES.md).
+Parts of this repo were written with an AI coding assistant (Claude Code): the scam-type classifier with its tests and evaluation, the officer-console and caller-page redesign, a retry for Prisma 5xx errors, and this README. The voice intake, Gnani integration, dialog, validators, read-back, ring linking and the original 117 tests came before that. The classifier's known failure cases are in [eval/scam_samples.py](eval/scam_samples.py) (`KNOWN_FAILURES`); run `python -m eval.scam_eval` to see its accuracy.
 
 ## Layout
 
