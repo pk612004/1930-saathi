@@ -1,0 +1,25 @@
+# Render blueprint: one free Python web service.
+# Secrets (GNANI_API_KEY, SAATHI_ADMIN_PASSWORD) are entered in the Render dashboard, never in this file.
+services:
+  - type: web
+    name: 1930-saathi
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m saathi.server
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: HTTPS
+        value: "1"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SAATHI_MODE
+        value: auto
+      - key: GNANI_API_KEY
+        sync: false
+      - key: SAATHI_ADMIN_PASSWORD
+        sync: false

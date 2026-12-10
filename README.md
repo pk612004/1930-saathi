@@ -36,8 +36,11 @@ Student prototype. First built for Gnani AI's Great Indian AI Internship Challen
 ## Run it
 
 ```bash
+pip install -r requirements.txt
 SAATHI_ADMIN_PASSWORD=choose-a-long-password python -m saathi.server     # http://127.0.0.1:8930
 ```
+
+Without `GNANI_API_KEY` it runs in mock mode (browser voice, typed input). To host it, `render.yaml` sets up a free Render web service; enter `GNANI_API_KEY` and `SAATHI_ADMIN_PASSWORD` in the Render dashboard.
 
 - `/caller.html`: pick a demo script and press Play script, or hold the mic and talk.
 - `/console.html`: log in as `admin` and press **Load demo complaints**.
